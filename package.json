@@ -1,0 +1,11 @@
+{
+  "name": "minmin-diary",
+  "version": "2.0.0",
+  "description": "🌸 敏敏打卡日记 — 记录每一天的小美好",
+  "main": "main.mjs",
+  "scripts": {
+    "start": "electron-runtime\\electron.exe ."
+  },
+  "author": "敏敏",
+  "license": "MIT"
+}

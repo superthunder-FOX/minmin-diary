@@ -1,0 +1,2381 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>🌸 敏敏打卡日记</title>
+<link rel="icon" type="image/x-icon" href="icon.ico">
+<style>
+/* ========== CSS 变量 & 全局样式 ========== */
+:root {
+  --pink: #FF6B8A;
+  --light-pink: #FFB6C1;
+  --bg: #FFF5F5;
+  --white: #FFFFFF;
+  --text: #5D4E6D;
+  --text-light: #9B8EAB;
+  --gold: #FFD700;
+  --green: #4ECDC4;
+  --orange: #FF8C69;
+  --purple: #C3AED6;
+  --blue: #87CEEB;
+  --shadow: 0 4px 15px rgba(255, 107, 138, 0.15);
+  --shadow-lg: 0 8px 30px rgba(255, 107, 138, 0.2);
+  --radius: 20px;
+  --radius-sm: 12px;
+  --transition: 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+* { margin: 0; padding: 0; box-sizing: border-box; }
+
+body {
+  font-family: 'Segoe UI', 'PingFang SC', 'Microsoft YaHei', sans-serif;
+  background: linear-gradient(135deg, #FFF5F5 0%, #FFE4E8 50%, #FFF0F3 100%);
+  color: var(--text);
+  min-height: 100vh;
+  overflow-x: hidden;
+}
+
+/* ========== 背景装饰 ========== */
+.bg-decoration {
+  position: fixed;
+  pointer-events: none;
+  z-index: 0;
+  opacity: 0.3;
+}
+.bg-circle-1 {
+  width: 300px; height: 300px;
+  background: radial-gradient(circle, var(--light-pink), transparent);
+  border-radius: 50%;
+  top: -100px; right: -100px;
+}
+.bg-circle-2 {
+  width: 200px; height: 200px;
+  background: radial-gradient(circle, var(--purple), transparent);
+  border-radius: 50%;
+  bottom: -50px; left: -80px;
+}
+
+/* ========== 健康提醒条 ========== */
+.health-bar {
+  position: relative;
+  z-index: 10;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  background: linear-gradient(135deg, #FFE8EC, #FFF0F3, #FFE4EC);
+  border-bottom: 2px solid #FFD4DE;
+  padding: 8px 20px;
+  font-size: 0.9em;
+  color: var(--pink);
+  font-weight: 500;
+  transition: all 0.4s ease;
+  overflow: hidden;
+}
+.health-bar.dismissed {
+  max-height: 0;
+  padding-top: 0;
+  padding-bottom: 0;
+  border-bottom-width: 0;
+  opacity: 0;
+  pointer-events: none;
+}
+.health-bar .health-icon {
+  font-size: 1.2em;
+  animation: healthBounce 2s ease-in-out infinite;
+}
+@keyframes healthBounce {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(-3px); }
+}
+.health-bar .health-text {
+  flex: 1;
+  text-align: center;
+  max-width: 500px;
+  transition: opacity 0.5s ease;
+}
+.health-bar .health-text.fading {
+  opacity: 0;
+}
+.health-bar .health-countdown {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  font-size: 0.8em;
+  color: var(--text-light);
+  white-space: nowrap;
+  min-width: 55px;
+  justify-content: flex-end;
+}
+.health-bar .countdown-ring {
+  width: 22px; height: 22px;
+  border-radius: 50%;
+  border: 2px solid var(--light-pink);
+  position: relative;
+}
+.health-bar .countdown-ring::after {
+  content: '';
+  position: absolute;
+  inset: 1px;
+  border-radius: 50%;
+  border: 2px solid transparent;
+  border-top-color: var(--pink);
+  border-right-color: var(--pink);
+  animation: ringSpin 60s linear;
+}
+@keyframes ringSpin {
+  from { transform: rotate(0deg); }
+  to { transform: rotate(360deg); }
+}
+.health-bar .btn-dismiss {
+  background: none;
+  border: none;
+  color: var(--text-light);
+  cursor: pointer;
+  font-size: 1em;
+  padding: 2px 6px;
+  border-radius: 50%;
+  transition: var(--transition);
+  line-height: 1;
+}
+.health-bar .btn-dismiss:hover {
+  color: var(--pink);
+  background: rgba(255,107,138,0.1);
+}
+.health-bar .btn-skip {
+  background: none;
+  border: none;
+  color: var(--text-light);
+  cursor: pointer;
+  font-size: 0.85em;
+  padding: 2px 8px;
+  border-radius: 12px;
+  transition: var(--transition);
+  white-space: nowrap;
+}
+.health-bar .btn-skip:hover {
+  color: var(--pink);
+  background: rgba(255,107,138,0.1);
+}
+
+/* ========== 忏悔录 ========== */
+.reflection-card h3 {
+  font-size: 0.95em;
+  margin-bottom: 8px;
+  text-align: center;
+}
+.reflection-card .reflection-date {
+  text-align: center;
+  font-size: 0.78em;
+  color: var(--text-light);
+  margin-bottom: 10px;
+}
+.reflection-card textarea {
+  width: 100%;
+  height: 80px;
+  padding: 10px 12px;
+  border: 2px solid #F0E0E5;
+  border-radius: var(--radius-sm);
+  font-size: 0.85em;
+  resize: vertical;
+  font-family: inherit;
+  color: var(--text);
+  background: #FFFBFB;
+  transition: var(--transition);
+  outline: none;
+  line-height: 1.5;
+}
+.reflection-card textarea:focus {
+  border-color: var(--pink);
+  box-shadow: 0 0 0 3px rgba(255,107,138,0.08);
+}
+.reflection-card textarea::placeholder {
+  color: #D5C4D5;
+}
+.reflection-card .reflection-status {
+  text-align: center;
+  font-size: 0.78em;
+  margin-top: 8px;
+  min-height: 20px;
+  transition: all 0.3s;
+}
+.reflection-card .btn-save-reflection {
+  display: block;
+  width: 100%;
+  margin-top: 10px;
+  padding: 8px;
+  border-radius: 20px;
+  border: none;
+  background: linear-gradient(135deg, #C3AED6, #B8A0D0);
+  color: white;
+  font-size: 0.88em;
+  font-weight: 600;
+  cursor: pointer;
+  transition: var(--transition);
+  font-family: inherit;
+}
+.reflection-card .btn-save-reflection:hover {
+  box-shadow: 0 4px 12px rgba(195, 174, 214, 0.4);
+  transform: translateY(-1px);
+}
+.reflection-card .btn-save-reflection:active {
+  transform: scale(0.97);
+}
+.reflection-card .btn-save-reflection.saved {
+  background: linear-gradient(135deg, var(--green), #44B5AD);
+}
+
+/* ========== 头部 ========== */
+.header {
+  position: relative;
+  z-index: 1;
+  text-align: center;
+  padding: 25px 20px 15px;
+}
+.header h1 {
+  font-size: 2.2em;
+  background: linear-gradient(135deg, #FF6B8A, #FF8C94, #FFB6C1);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  background-clip: text;
+  font-weight: 800;
+  letter-spacing: 2px;
+  text-shadow: none;
+}
+.header .subtitle {
+  font-size: 0.95em;
+  color: var(--text-light);
+  margin-top: 5px;
+}
+
+/* ========== 主布局 ========== */
+.main-container {
+  position: relative;
+  z-index: 1;
+  display: grid;
+  grid-template-columns: minmax(240px, 280px) minmax(340px, 1fr) minmax(240px, 300px);
+  gap: 20px;
+  max-width: 1200px;
+  margin: 0 auto;
+  padding: 0 20px 30px;
+  min-width: 0;
+}
+
+/* ========== 通用卡片 ========== */
+.card {
+  background: var(--white);
+  border-radius: var(--radius);
+  padding: 20px;
+  box-shadow: var(--shadow);
+  transition: var(--transition);
+  min-width: 0;
+  overflow-wrap: break-word;
+  word-break: break-word;
+}
+.card:hover {
+  box-shadow: var(--shadow-lg);
+  transform: translateY(-2px);
+}
+
+/* ========== 左侧面板 ========== */
+.left-panel {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  min-width: 0;
+  overflow: hidden;
+}
+
+/* 敏敏小助手 */
+.mascot-card {
+  text-align: center;
+  padding: 15px 20px 20px;
+}
+.mascot {
+  position: relative;
+  width: 100px;
+  height: 120px;
+  margin: 0 auto 10px;
+  cursor: pointer;
+  transition: transform 0.3s;
+}
+.mascot:hover { transform: scale(1.1); }
+.mascot:active { transform: scale(0.95); }
+
+/* CSS 绘制卡通角色 */
+.mascot-face {
+  width: 80px; height: 80px;
+  background: linear-gradient(135deg, #FFE4C4, #FFDAB9);
+  border-radius: 50%;
+  margin: 0 auto;
+  position: relative;
+  box-shadow: 0 4px 10px rgba(0,0,0,0.1);
+}
+.mascot-hair {
+  position: absolute;
+  top: -15px; left: 50%;
+  transform: translateX(-50%);
+  width: 60px; height: 30px;
+  background: #8B4513;
+  border-radius: 30px 30px 0 0;
+}
+.mascot-bow {
+  position: absolute;
+  top: -5px; right: -8px;
+  font-size: 22px;
+  animation: bowBounce 2s ease-in-out infinite;
+}
+@keyframes bowBounce {
+  0%, 100% { transform: rotate(0deg) scale(1); }
+  25% { transform: rotate(10deg) scale(1.1); }
+  75% { transform: rotate(-10deg) scale(0.95); }
+}
+.mascot-eyes {
+  display: flex;
+  justify-content: center;
+  gap: 16px;
+  padding-top: 22px;
+}
+.mascot-eye {
+  width: 10px; height: 12px;
+  background: #333;
+  border-radius: 50%;
+  animation: blink 3s ease-in-out infinite;
+}
+@keyframes blink {
+  0%, 90%, 100% { transform: scaleY(1); }
+  95% { transform: scaleY(0.1); }
+}
+.mascot-mouth {
+  width: 20px; height: 10px;
+  border-bottom: 3px solid #E8967A;
+  border-radius: 0 0 50% 50%;
+  margin: 8px auto 0;
+  transition: all 0.3s;
+}
+.mascot:hover .mascot-mouth {
+  height: 15px;
+  border-bottom-width: 4px;
+}
+.mascot-blush {
+  position: absolute;
+  width: 14px; height: 8px;
+  background: rgba(255, 150, 150, 0.5);
+  border-radius: 50%;
+  top: 30px;
+}
+.mascot-blush.left { left: 2px; }
+.mascot-blush.right { right: 2px; }
+
+.mascot-body {
+  width: 50px; height: 35px;
+  background: linear-gradient(135deg, #FFB6C1, #FF9AAE);
+  border-radius: 25px 25px 10px 10px;
+  margin: -5px auto 0;
+  position: relative;
+}
+.mascot-body::after {
+  content: '❤️';
+  position: absolute;
+  top: 50%; left: 50%;
+  transform: translate(-50%, -50%);
+  font-size: 14px;
+}
+
+.mascot-name {
+  font-weight: 700;
+  font-size: 1.1em;
+  color: var(--pink);
+  cursor: pointer;
+  padding: 2px 6px;
+  border-radius: 8px;
+  transition: var(--transition);
+  display: inline-block;
+  max-width: 100%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.mascot-name:hover {
+  background: rgba(255,107,138,0.08);
+}
+.mascot-name-input {
+  font-weight: 700;
+  font-size: 1.1em;
+  color: var(--pink);
+  border: 2px solid var(--light-pink);
+  border-radius: 8px;
+  padding: 2px 8px;
+  text-align: center;
+  width: 140px;
+  font-family: inherit;
+  background: #FFFBFB;
+  outline: none;
+  transition: var(--transition);
+}
+.mascot-name-input:focus {
+  border-color: var(--pink);
+  box-shadow: 0 0 0 3px rgba(255,107,138,0.08);
+}
+.mascot-status {
+  font-size: 0.8em;
+  color: var(--text-light);
+  margin-top: 2px;
+}
+
+/* 形象选择器 */
+.mascot-customize {
+  margin-top: 12px;
+  padding-top: 12px;
+  border-top: 1px dashed #F0E0E5;
+}
+.mascot-customize .customize-label {
+  font-size: 0.75em;
+  color: var(--text-light);
+  margin-bottom: 8px;
+  text-align: center;
+}
+.avatar-picker {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  justify-content: center;
+}
+.avatar-btn {
+  width: 40px; height: 40px;
+  border-radius: 50%;
+  border: 2px solid transparent;
+  cursor: pointer;
+  font-size: 1.2em;
+  background: #FFF5F8;
+  transition: var(--transition);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0;
+}
+.avatar-btn:hover {
+  transform: scale(1.15);
+  border-color: var(--light-pink);
+}
+.avatar-btn.active {
+  border-color: var(--pink);
+  background: #FFF0F3;
+  box-shadow: 0 0 0 3px rgba(255,107,138,0.15);
+}
+
+/* 主题配色 — CSS 变量切换 */
+.mascot-card.theme-default .mascot-hair { background: #8B4513; }
+.mascot-card.theme-default .mascot-body { background: linear-gradient(135deg, #FFB6C1, #FF9AAE); }
+.mascot-card.theme-default .mascot-bow { display: inline; }
+.mascot-card.theme-default .mascot-acc { display: none; }
+
+.mascot-card.theme-blue .mascot-face { background: linear-gradient(135deg, #FFE4C4, #FFDAB9); }
+.mascot-card.theme-blue .mascot-hair { background: #5B8DEF; }
+.mascot-card.theme-blue .mascot-body { background: linear-gradient(135deg, #87CEEB, #5B8DEF); }
+.mascot-card.theme-blue .mascot-bow { display: none; }
+.mascot-card.theme-blue .mascot-acc { display: inline; }
+
+.mascot-card.theme-pink .mascot-hair { background: #FF7EB3; }
+.mascot-card.theme-pink .mascot-body { background: linear-gradient(135deg, #E8B4D8, #C3AED6); }
+.mascot-card.theme-pink .mascot-bow { display: none; }
+.mascot-card.theme-pink .mascot-acc { display: inline; }
+
+.mascot-card.theme-cat .mascot-face { background: linear-gradient(135deg, #FFECD2, #FCD5B5); }
+.mascot-card.theme-cat .mascot-hair { background: #3D3D3D; }
+.mascot-card.theme-cat .mascot-body { background: linear-gradient(135deg, #FFB347, #FF8C69); }
+.mascot-card.theme-cat .mascot-bow { display: none; }
+.mascot-card.theme-cat .mascot-acc { display: inline; }
+
+.mascot-card.theme-blonde .mascot-hair { background: #F0C75E; }
+.mascot-card.theme-blonde .mascot-body { background: linear-gradient(135deg, #FFD700, #FFA500); }
+.mascot-card.theme-blonde .mascot-bow { display: none; }
+.mascot-card.theme-blonde .mascot-acc { display: inline; }
+
+.mascot-card.theme-mint .mascot-hair { background: #5DD9C1; }
+.mascot-card.theme-mint .mascot-body { background: linear-gradient(135deg, #B8F0E5, #5DD9C1); }
+.mascot-card.theme-mint .mascot-bow { display: none; }
+.mascot-card.theme-mint .mascot-acc { display: inline; }
+
+.mascot-acc {
+  position: absolute;
+  top: -5px; right: -8px;
+  font-size: 22px;
+  animation: bowBounce 2s ease-in-out infinite;
+}
+
+/* 打卡区域 */
+.checkin-card {
+  text-align: center;
+}
+.btn-checkin {
+  display: inline-block;
+  width: 120px;
+  height: 120px;
+  border-radius: 50%;
+  border: none;
+  background: linear-gradient(135deg, #FF6B8A, #FF8C94);
+  color: white;
+  font-size: 1.4em;
+  font-weight: 700;
+  cursor: pointer;
+  box-shadow: 0 8px 25px rgba(255, 107, 138, 0.4);
+  transition: all 0.3s;
+  position: relative;
+  letter-spacing: 2px;
+}
+.btn-checkin:hover {
+  transform: scale(1.08);
+  box-shadow: 0 12px 35px rgba(255, 107, 138, 0.5);
+}
+.btn-checkin:active {
+  transform: scale(0.95);
+}
+.btn-checkin.checked {
+  background: linear-gradient(135deg, #4ECDC4, #44B5AD);
+  box-shadow: 0 8px 25px rgba(78, 205, 196, 0.4);
+  cursor: default;
+}
+.btn-checkin.checked:hover {
+  transform: scale(1);
+}
+.btn-checkin .icon {
+  font-size: 2em;
+  display: block;
+}
+.btn-checkin .ripple {
+  position: absolute;
+  border-radius: 50%;
+  background: rgba(255,255,255,0.4);
+  animation: ripple 0.6s ease-out;
+}
+@keyframes ripple {
+  from { width: 0; height: 0; opacity: 1; }
+  to { width: 200px; height: 200px; opacity: 0; }
+}
+
+.quote-box {
+  margin-top: 12px;
+  padding: 10px;
+  background: linear-gradient(135deg, #FFF0F3, #FFE4E8);
+  border-radius: var(--radius-sm);
+  font-size: 0.85em;
+  color: var(--pink);
+  min-height: 40px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: all 0.5s;
+}
+
+/* 贴纸展示 */
+.stickers-card h3 {
+  font-size: 0.95em;
+  margin-bottom: 10px;
+  text-align: center;
+}
+.stickers-grid {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  justify-content: center;
+}
+.sticker {
+  font-size: 2em;
+  opacity: 0.2;
+  transition: all 0.5s;
+  filter: grayscale(1);
+}
+.sticker.unlocked {
+  opacity: 1;
+  filter: grayscale(0);
+  animation: stickerPop 0.5s ease-out;
+}
+@keyframes stickerPop {
+  0% { transform: scale(0); }
+  60% { transform: scale(1.3); }
+  100% { transform: scale(1); }
+}
+.sticker-tooltip {
+  font-size: 0.7em;
+  text-align: center;
+  color: var(--text-light);
+}
+
+/* ========== 中间面板 ========== */
+.center-panel {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  min-width: 0;
+  overflow: hidden;
+}
+
+/* 日历导航 */
+.cal-nav {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 15px;
+}
+.cal-nav button {
+  width: 36px; height: 36px;
+  border-radius: 50%;
+  border: 2px solid var(--light-pink);
+  background: var(--white);
+  color: var(--pink);
+  font-size: 1.2em;
+  cursor: pointer;
+  transition: var(--transition);
+}
+.cal-nav button:hover {
+  background: var(--pink);
+  color: white;
+  border-color: var(--pink);
+}
+.cal-nav .month-label {
+  font-size: 1.3em;
+  font-weight: 700;
+  color: var(--text);
+}
+.cal-nav .btn-today {
+  width: auto;
+  padding: 6px 16px;
+  border-radius: 20px;
+  font-size: 0.85em;
+  font-weight: 600;
+}
+
+/* 日历表格 */
+.calendar-table {
+  width: 100%;
+  border-collapse: separate;
+  border-spacing: 4px;
+}
+.calendar-table th {
+  text-align: center;
+  font-size: 0.85em;
+  color: var(--text-light);
+  padding: 6px;
+  font-weight: 600;
+}
+.calendar-table th:first-child,
+.calendar-table th:last-child {
+  color: var(--pink);
+}
+.calendar-table td {
+  text-align: center;
+  position: relative;
+}
+.calendar-table .day-cell {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  aspect-ratio: 1;
+  border-radius: 50%;
+  cursor: pointer;
+  transition: var(--transition);
+  font-weight: 500;
+  position: relative;
+  font-size: 0.95em;
+}
+.calendar-table .day-cell:hover {
+  background: #FFE4E8;
+}
+.calendar-table .day-cell.today {
+  background: var(--pink);
+  color: white;
+  font-weight: 700;
+  box-shadow: 0 4px 12px rgba(255, 107, 138, 0.3);
+}
+.calendar-table .day-cell.today:hover {
+  background: #FF5A7A;
+}
+.calendar-table .day-cell.other-month {
+  color: #DDD;
+  cursor: default;
+}
+.calendar-table .day-cell.checked-in::after {
+  content: '';
+  position: absolute;
+  bottom: 3px;
+  width: 6px; height: 6px;
+  background: var(--green);
+  border-radius: 50%;
+}
+.calendar-table .day-cell.today.checked-in::after {
+  background: white;
+}
+.calendar-table .day-cell.has-memo::before {
+  content: '';
+  position: absolute;
+  top: 3px;
+  width: 6px; height: 6px;
+  background: var(--orange);
+  border-radius: 50%;
+}
+.calendar-table .day-cell.selected {
+  box-shadow: 0 0 0 3px var(--light-pink);
+  background: #FFF0F3;
+}
+.calendar-table .day-cell.today.selected {
+  box-shadow: 0 0 0 3px var(--light-pink), 0 4px 12px rgba(255, 107, 138, 0.3);
+}
+
+/* 选中日期信息 */
+.selected-info {
+  text-align: center;
+}
+.selected-info h3 {
+  font-size: 1.1em;
+  margin-bottom: 5px;
+}
+.selected-info .date-badge {
+  display: inline-block;
+  padding: 4px 14px;
+  background: linear-gradient(135deg, var(--pink), #FF8C94);
+  color: white;
+  border-radius: 20px;
+  font-size: 0.85em;
+  margin-bottom: 12px;
+}
+
+.memo-list {
+  list-style: none;
+  max-height: 180px;
+  overflow-y: auto;
+}
+.memo-list li {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 10px;
+  margin-bottom: 6px;
+  background: #FFF8F9;
+  border-radius: var(--radius-sm);
+  transition: var(--transition);
+}
+.memo-list li:hover {
+  background: #FFF0F3;
+}
+.memo-list .cat-dot {
+  width: 8px; height: 8px;
+  border-radius: 50%;
+  flex-shrink: 0;
+}
+.memo-list .memo-text {
+  flex: 1;
+  text-align: left;
+  font-size: 0.9em;
+}
+.memo-list .memo-text.done {
+  text-decoration: line-through;
+  color: var(--text-light);
+}
+.memo-list .memo-actions {
+  display: flex;
+  gap: 4px;
+  opacity: 0;
+  transition: opacity 0.2s;
+}
+.memo-list li:hover .memo-actions {
+  opacity: 1;
+}
+.memo-list .memo-actions button {
+  width: 24px; height: 24px;
+  border-radius: 50%;
+  border: none;
+  cursor: pointer;
+  font-size: 0.75em;
+  transition: var(--transition);
+}
+.btn-done {
+  background: #E8F8F7;
+  color: var(--green);
+}
+.btn-done:hover { background: var(--green); color: white; }
+.btn-delete {
+  background: #FFF0F0;
+  color: var(--pink);
+}
+.btn-delete:hover { background: var(--pink); color: white; }
+
+.btn-add-memo {
+  display: inline-block;
+  margin-top: 10px;
+  padding: 8px 24px;
+  border-radius: 20px;
+  border: 2px dashed var(--light-pink);
+  background: transparent;
+  color: var(--pink);
+  cursor: pointer;
+  font-size: 0.9em;
+  font-weight: 600;
+  transition: var(--transition);
+}
+.btn-add-memo:hover {
+  background: #FFF0F3;
+  border-style: solid;
+}
+
+/* ========== 每日清单 ========== */
+.checklist-card h3 {
+  font-size: 0.95em;
+  margin-bottom: 10px;
+  text-align: center;
+}
+.checklist-list {
+  list-style: none;
+  padding: 0;
+  max-height: 200px;
+  overflow-y: auto;
+}
+.checklist-list li {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 6px;
+  border-radius: 8px;
+  transition: var(--transition);
+  font-size: 0.85em;
+}
+.checklist-list li:hover {
+  background: #FFF8F8;
+}
+.checklist-check {
+  width: 20px; height: 20px;
+  border-radius: 50%;
+  border: 2px solid var(--light-pink);
+  cursor: pointer;
+  flex-shrink: 0;
+  transition: var(--transition);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 0.7em;
+  background: var(--white);
+}
+.checklist-check:hover {
+  border-color: var(--pink);
+}
+.checklist-check.done {
+  background: var(--green);
+  border-color: var(--green);
+  color: white;
+}
+.checklist-text {
+  flex: 1;
+  color: var(--text);
+  word-break: break-word;
+}
+.checklist-text.done {
+  text-decoration: line-through;
+  color: var(--text-light);
+}
+.checklist-del {
+  background: none;
+  border: none;
+  color: #CCC;
+  cursor: pointer;
+  font-size: 0.9em;
+  padding: 2px 6px;
+  border-radius: 50%;
+  transition: var(--transition);
+  flex-shrink: 0;
+}
+.checklist-del:hover {
+  color: var(--pink);
+  background: #FFF0F0;
+}
+.checklist-input-row {
+  display: flex;
+  gap: 8px;
+  margin-top: 10px;
+}
+.checklist-input-row input {
+  flex: 1;
+  padding: 8px 12px;
+  border: 2px solid #F0E0E5;
+  border-radius: 20px;
+  font-size: 0.85em;
+  outline: none;
+  font-family: inherit;
+  transition: var(--transition);
+  min-width: 0;
+}
+.checklist-input-row input:focus {
+  border-color: var(--pink);
+}
+.checklist-input-row button {
+  padding: 8px 16px;
+  border-radius: 20px;
+  border: none;
+  background: linear-gradient(135deg, var(--pink), #FF8C94);
+  color: white;
+  cursor: pointer;
+  font-weight: 600;
+  font-size: 0.85em;
+  white-space: nowrap;
+  transition: var(--transition);
+  font-family: inherit;
+}
+.checklist-input-row button:hover {
+  box-shadow: 0 4px 12px rgba(255,107,138,0.3);
+}
+.checklist-empty {
+  text-align: center;
+  color: var(--text-light);
+  font-size: 0.85em;
+  padding: 12px 0;
+}
+
+/* ========== 右侧面板 ========== */
+.right-panel {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  min-width: 0;
+  overflow: hidden;
+}
+
+.stats-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+}
+.stat-item {
+  text-align: center;
+  padding: 12px 8px;
+  background: linear-gradient(135deg, #FFF0F3, #FFE4E8);
+  border-radius: var(--radius-sm);
+}
+.stat-item .stat-num {
+  font-size: 1.6em;
+  font-weight: 800;
+  color: var(--pink);
+}
+.stat-item .stat-label {
+  font-size: 0.75em;
+  color: var(--text-light);
+  margin-top: 2px;
+}
+
+/* 今日待办 */
+.today-memos h3 {
+  font-size: 0.95em;
+  margin-bottom: 10px;
+  text-align: center;
+}
+.today-memos .empty-hint {
+  text-align: center;
+  color: var(--text-light);
+  font-size: 0.85em;
+  padding: 20px 0;
+}
+
+/* 颜色图例 */
+.legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  justify-content: center;
+  margin-top: 8px;
+}
+.legend-item {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  font-size: 0.75em;
+  color: var(--text-light);
+}
+.legend-dot {
+  width: 8px; height: 8px;
+  border-radius: 50%;
+}
+
+/* ========== 模态框 ========== */
+.modal-overlay {
+  position: fixed;
+  inset: 0;
+  background: rgba(0,0,0,0.4);
+  z-index: 100;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  animation: fadeIn 0.2s ease-out;
+}
+.modal-overlay.hidden {
+  display: none;
+}
+@keyframes fadeIn {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+.modal {
+  background: var(--white);
+  border-radius: var(--radius);
+  padding: 25px;
+  width: 90%;
+  max-width: 420px;
+  box-shadow: var(--shadow-lg);
+  animation: slideUp 0.3s ease-out;
+}
+@keyframes slideUp {
+  from { transform: translateY(40px); opacity: 0; }
+  to { transform: translateY(0); opacity: 1; }
+}
+.modal h3 {
+  text-align: center;
+  margin-bottom: 18px;
+  color: var(--text);
+  font-size: 1.2em;
+}
+.modal .form-group {
+  margin-bottom: 14px;
+}
+.modal label {
+  display: block;
+  font-size: 0.85em;
+  color: var(--text-light);
+  margin-bottom: 6px;
+  font-weight: 600;
+}
+.modal input[type="text"] {
+  width: 100%;
+  padding: 10px 14px;
+  border: 2px solid #F0E0E5;
+  border-radius: var(--radius-sm);
+  font-size: 0.95em;
+  transition: var(--transition);
+  outline: none;
+  font-family: inherit;
+}
+.modal input[type="text"]:focus {
+  border-color: var(--pink);
+}
+.modal .category-options {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+.modal .cat-option {
+  padding: 6px 14px;
+  border-radius: 20px;
+  border: 2px solid #F0E0E5;
+  cursor: pointer;
+  font-size: 0.82em;
+  transition: var(--transition);
+  background: var(--white);
+  font-family: inherit;
+}
+.modal .cat-option:hover {
+  border-color: var(--light-pink);
+}
+.modal .cat-option.active {
+  border-color: var(--pink);
+  background: #FFF0F3;
+  color: var(--pink);
+  font-weight: 600;
+}
+.modal .btn-row {
+  display: flex;
+  gap: 10px;
+  margin-top: 20px;
+  justify-content: center;
+}
+.modal .btn {
+  padding: 10px 28px;
+  border-radius: 25px;
+  border: none;
+  cursor: pointer;
+  font-size: 0.95em;
+  font-weight: 600;
+  transition: var(--transition);
+  font-family: inherit;
+}
+.modal .btn-save {
+  background: linear-gradient(135deg, var(--pink), #FF8C94);
+  color: white;
+}
+.modal .btn-save:hover {
+  box-shadow: 0 4px 15px rgba(255, 107, 138, 0.4);
+}
+.modal .btn-cancel {
+  background: #F5F0F5;
+  color: var(--text-light);
+}
+.modal .btn-cancel:hover {
+  background: #E8E0E8;
+}
+
+/* ========== 粒子特效 (撒花) ========== */
+.particle-container {
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  z-index: 200;
+}
+.particle {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  font-size: 1.5em;
+  animation: particleFall 1.5s ease-out forwards;
+}
+@keyframes particleFall {
+  0% {
+    opacity: 1;
+    transform: translate(0, 0) rotate(0deg) scale(1);
+  }
+  100% {
+    opacity: 0;
+    transform: translate(var(--dx), var(--dy)) rotate(var(--rot)) scale(0);
+  }
+}
+
+/* ========== Toast 提示 ========== */
+.toast {
+  position: fixed;
+  bottom: 30px;
+  left: 50%;
+  transform: translateX(-50%);
+  background: var(--text);
+  color: white;
+  padding: 12px 28px;
+  border-radius: 25px;
+  font-size: 0.9em;
+  font-weight: 600;
+  z-index: 300;
+  animation: toastIn 0.3s ease-out, toastOut 0.3s 2s ease-out forwards;
+  white-space: nowrap;
+}
+@keyframes toastIn {
+  from { transform: translateX(-50%) translateY(20px); opacity: 0; }
+  to { transform: translateX(-50%) translateY(0); opacity: 1; }
+}
+@keyframes toastOut {
+  from { opacity: 1; }
+  to { opacity: 0; }
+}
+
+/* ========== 成就弹窗 ========== */
+.achievement-popup {
+  position: fixed;
+  top: 20px;
+  left: 50%;
+  transform: translateX(-50%);
+  background: white;
+  padding: 15px 25px;
+  border-radius: var(--radius);
+  box-shadow: 0 10px 30px rgba(255, 107, 138, 0.3);
+  z-index: 250;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  animation: achieveIn 0.5s ease-out, achieveOut 0.3s 2.5s ease-out forwards;
+  white-space: nowrap;
+}
+.achievement-popup .achieve-icon {
+  font-size: 2em;
+}
+.achievement-popup .achieve-text {
+  font-weight: 700;
+  color: var(--pink);
+}
+.achievement-popup .achieve-desc {
+  font-size: 0.8em;
+  color: var(--text-light);
+}
+@keyframes achieveIn {
+  from { transform: translateX(-50%) translateY(-60px); opacity: 0; }
+  to { transform: translateX(-50%) translateY(0); opacity: 1; }
+}
+@keyframes achieveOut {
+  from { opacity: 1; }
+  to { opacity: 0; }
+}
+
+/* ========== 响应式 ========== */
+@media (max-width: 1050px) {
+  .main-container {
+    grid-template-columns: minmax(200px, 240px) minmax(300px, 1fr) minmax(200px, 240px);
+    gap: 14px;
+    padding: 0 14px 20px;
+  }
+  .header h1 { font-size: 1.8em; }
+}
+
+@media (max-width: 900px) {
+  .main-container {
+    grid-template-columns: 1fr;
+    max-width: 500px;
+  }
+  .left-panel { order: 2; flex-direction: row; flex-wrap: wrap; }
+  .left-panel .card { flex: 1; min-width: 140px; }
+  .center-panel { order: 1; }
+  .right-panel { order: 3; }
+  .header h1 { font-size: 1.5em; }
+  .mascot { width: 70px; height: 90px; }
+  .mascot-face { width: 60px; height: 60px; }
+  .mascot-body { width: 40px; height: 28px; }
+  .btn-checkin { width: 90px; height: 90px; font-size: 1.1em; }
+  .btn-checkin .icon { font-size: 1.5em; }
+}
+
+/* 滚动条美化 */
+::-webkit-scrollbar { width: 6px; }
+::-webkit-scrollbar-track { background: transparent; }
+::-webkit-scrollbar-thumb { background: var(--light-pink); border-radius: 3px; }
+</style>
+</head>
+<body>
+
+<!-- 背景装饰 -->
+<div class="bg-decoration bg-circle-1"></div>
+<div class="bg-decoration bg-circle-2"></div>
+
+<!-- 头部 -->
+<header class="header">
+  <h1>🌸 敏敏打卡日记 🌸</h1>
+  <p class="subtitle">记录每一天的小美好 ✨</p>
+</header>
+
+<!-- 健康小提醒 -->
+<div class="health-bar" id="healthBar">
+  <span class="health-icon">🫧</span>
+  <span class="health-text" id="healthText">💧 该喝水啦！起身接杯水吧~</span>
+  <button class="btn-skip" onclick="nextHealthTip()" title="换一条">下一条 ▶</button>
+  <span class="health-countdown">
+    <span class="countdown-ring"></span>
+    <span id="countdownText">60s</span>
+  </span>
+  <button class="btn-dismiss" onclick="dismissHealthBar()" title="暂时关闭">✕</button>
+</div>
+
+<!-- 主布局 -->
+<div class="main-container">
+
+  <!-- ===== 左侧面板 ===== -->
+  <aside class="left-panel">
+    <!-- 敏敏小助手 -->
+    <div class="card mascot-card theme-default" id="mascotCard">
+      <div class="mascot" id="mascot" title="点我！">
+        <div class="mascot-face">
+          <div class="mascot-hair"></div>
+          <span class="mascot-bow">🎀</span>
+          <span class="mascot-acc" style="display:none;">🌸</span>
+          <div class="mascot-eyes">
+            <div class="mascot-eye"></div>
+            <div class="mascot-eye"></div>
+          </div>
+          <div class="mascot-mouth"></div>
+          <div class="mascot-blush left"></div>
+          <div class="mascot-blush right"></div>
+        </div>
+        <div class="mascot-body"></div>
+      </div>
+      <div class="mascot-name" id="mascotName" title="点击改名" onclick="editMascotName()">敏敏小助手 🐰</div>
+      <div class="mascot-status" id="mascotStatus">今天也要元气满满哦~</div>
+      <div class="mascot-customize">
+        <div class="customize-label">🎨 换形象</div>
+        <div class="avatar-picker" id="avatarPicker">
+          <button class="avatar-btn active" data-theme="default" title="经典粉" onclick="pickAvatar('default')">🎀</button>
+          <button class="avatar-btn" data-theme="blue" title="蓝天蓝" onclick="pickAvatar('blue')">💎</button>
+          <button class="avatar-btn" data-theme="pink" title="梦幻紫" onclick="pickAvatar('pink')">🌸</button>
+          <button class="avatar-btn" data-theme="cat" title="小橘猫" onclick="pickAvatar('cat')">🐱</button>
+          <button class="avatar-btn" data-theme="blonde" title="阳光金" onclick="pickAvatar('blonde')">👑</button>
+          <button class="avatar-btn" data-theme="mint" title="薄荷绿" onclick="pickAvatar('mint')">🍀</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- 打卡按钮 -->
+    <div class="card checkin-card">
+      <button class="btn-checkin" id="btnCheckin" onclick="doCheckIn()">
+        <span class="icon">✅</span>
+        打卡
+      </button>
+      <div class="quote-box" id="quoteBox">点击打卡开启美好一天~</div>
+    </div>
+
+    <!-- 贴纸收藏 -->
+    <div class="card stickers-card">
+      <h3>🏆 我的贴纸</h3>
+      <div class="stickers-grid" id="stickersGrid"></div>
+      <p class="sticker-tooltip" id="stickerTip">连续打卡解锁可爱贴纸~</p>
+    </div>
+  </aside>
+
+  <!-- ===== 中间面板 ===== -->
+  <main class="center-panel">
+    <!-- 日历 -->
+    <div class="card">
+      <div class="cal-nav">
+        <button onclick="prevMonth()" title="上一月">◀</button>
+        <span class="month-label" id="monthLabel">2026年 7月</span>
+        <button onclick="nextMonth()" title="下一月">▶</button>
+        <button class="btn-today" onclick="goToday()">📅 今天</button>
+      </div>
+      <table class="calendar-table">
+        <thead>
+          <tr>
+            <th>日</th><th>一</th><th>二</th><th>三</th><th>四</th><th>五</th><th>六</th>
+          </tr>
+        </thead>
+        <tbody id="calendarBody"></tbody>
+      </table>
+    </div>
+
+    <!-- 选中日期详情 -->
+    <div class="card selected-info" id="selectedInfo">
+      <h3>📌 选中日期详情</h3>
+      <div class="date-badge" id="dateBadge">点击日历上的日期查看</div>
+      <ul class="memo-list" id="memoList"></ul>
+      <button class="btn-add-memo" onclick="openMemoModal()">+ 添加备忘</button>
+    </div>
+  </main>
+
+  <!-- ===== 右侧面板 ===== -->
+  <aside class="right-panel">
+    <!-- 数据统计 -->
+    <div class="card">
+      <h3 style="text-align:center;font-size:0.95em;margin-bottom:10px;">📊 我的数据</h3>
+      <div class="stats-grid">
+        <div class="stat-item">
+          <div class="stat-num" id="statStreak">0</div>
+          <div class="stat-label">🔥 连续打卡</div>
+        </div>
+        <div class="stat-item">
+          <div class="stat-num" id="statTotal">0</div>
+          <div class="stat-label">📆 总打卡天</div>
+        </div>
+        <div class="stat-item">
+          <div class="stat-num" id="statRate">0%</div>
+          <div class="stat-label">📈 本月打卡率</div>
+        </div>
+        <div class="stat-item">
+          <div class="stat-num" id="statStars">0</div>
+          <div class="stat-label">⭐ 总星星数</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- 今日待办 -->
+    <div class="card today-memos">
+      <h3>📋 今日待办</h3>
+      <ul class="memo-list" id="todayMemoList"></ul>
+      <p class="empty-hint" id="todayEmpty">今天还没有备忘哦~</p>
+    </div>
+
+    <!-- 每日清单 -->
+    <div class="card checklist-card">
+      <h3>📋 每日清单</h3>
+      <ul class="checklist-list" id="checklistList"></ul>
+      <p class="checklist-empty" id="checklistEmpty">今天还没有清单任务哦~</p>
+      <div class="checklist-input-row">
+        <input type="text" id="checklistInput" placeholder="添加新任务..." maxlength="80" onkeydown="if(event.key==='Enter')addChecklistItem()">
+        <button onclick="addChecklistItem()">+ 添加</button>
+      </div>
+    </div>
+
+    <!-- 敏敏忏悔录 -->
+    <div class="card reflection-card">
+      <h3>🙏 敏敏忏悔录</h3>
+      <p class="reflection-date" id="reflectionDate">2026年7月8日</p>
+      <textarea id="reflectionInput" placeholder="今天有什么想反思的吗...&#10;比如：今天玩手机太久了，明天要控制一下~"></textarea>
+      <p class="reflection-status" id="reflectionStatus"></p>
+      <button class="btn-save-reflection" id="btnSaveReflection" onclick="saveReflection()">💾 保存反思</button>
+    </div>
+
+    <!-- 图例 -->
+    <div class="card">
+      <div class="legend">
+        <div class="legend-item"><span class="legend-dot" style="background:var(--green);"></span> 已打卡</div>
+        <div class="legend-item"><span class="legend-dot" style="background:var(--orange);"></span> 有备忘</div>
+        <div class="legend-item"><span class="legend-dot" style="background:var(--pink);"></span> 今天</div>
+      </div>
+    </div>
+  </aside>
+</div>
+
+<!-- 备忘编辑模态框 -->
+<div class="modal-overlay hidden" id="modalOverlay" onclick="closeModal(event)">
+  <div class="modal" onclick="event.stopPropagation()">
+    <h3 id="modalTitle">✏️ 添加备忘</h3>
+    <div class="form-group">
+      <label>备忘内容</label>
+      <input type="text" id="memoInput" placeholder="写点什么吧..." maxlength="100">
+    </div>
+    <div class="form-group">
+      <label>分类标签</label>
+      <div class="category-options" id="catOptions">
+        <button class="cat-option active" data-cat="生活" data-color="#FF8C69">🌸 生活</button>
+        <button class="cat-option" data-cat="学习" data-color="#87CEEB">📚 学习</button>
+        <button class="cat-option" data-cat="工作" data-color="#C3AED6">💼 工作</button>
+        <button class="cat-option" data-cat="运动" data-color="#4ECDC4">⚽ 运动</button>
+      </div>
+    </div>
+    <div class="btn-row">
+      <button class="btn btn-cancel" onclick="closeModal()">取消</button>
+      <button class="btn btn-save" onclick="saveMemo()">💾 保存</button>
+    </div>
+  </div>
+</div>
+
+<!-- 粒子特效容器 -->
+<div class="particle-container" id="particleContainer"></div>
+
+<script>
+// ========== 数据管理 ==========
+const STORAGE_KEY = 'minmin_diary_data';
+
+function loadData() {
+  try {
+    const raw = localStorage.getItem(STORAGE_KEY);
+    if (raw) return JSON.parse(raw);
+  } catch (e) {}
+  return {
+    checkins: {},   // { "2026-07-08": true, ... }
+    memos: {},      // { "2026-07-08": [{id, text, category, color, done}, ...] }
+    reflections: {},// { "2026-07-08": "反思内容...", ... }
+    checklists: {}, // { "2026-07-08": [{id, text, done}, ...] }
+    settings: {
+      stickers: [],
+      totalStars: 0,
+      mascotTheme: 'default',
+      mascotName: '敏敏小助手',
+      mascotEmoji: '🐰'
+    }
+  };
+}
+
+function saveData(data) {
+  localStorage.setItem(STORAGE_KEY, JSON.stringify(data));
+}
+
+let appData = loadData();
+
+// ========== 工具函数 ==========
+function todayStr() {
+  const d = new Date();
+  return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;
+}
+
+function formatDate(year, month, day) {
+  return `${year}-${String(month).padStart(2,'0')}-${String(day).padStart(2,'0')}`;
+}
+
+// ========== Toast ==========
+function showToast(msg) {
+  const existing = document.querySelector('.toast');
+  if (existing) existing.remove();
+  const t = document.createElement('div');
+  t.className = 'toast';
+  t.textContent = msg;
+  document.body.appendChild(t);
+  setTimeout(() => t.remove(), 2500);
+}
+
+// ========== 成就弹窗 ==========
+function showAchievement(icon, title, desc) {
+  const el = document.createElement('div');
+  el.className = 'achievement-popup';
+  el.innerHTML = `
+    <span class="achieve-icon">${icon}</span>
+    <div>
+      <div class="achieve-text">${title}</div>
+      <div class="achieve-desc">${desc}</div>
+    </div>`;
+  document.body.appendChild(el);
+  setTimeout(() => el.remove(), 3000);
+}
+
+// ========== 粒子特效 ==========
+function spawnParticles() {
+  const container = document.getElementById('particleContainer');
+  const emojis = ['🌸', '✨', '💖', '🎉', '⭐', '🌟', '💕', '🎀', '🦋', '🌈', '💫', '🍀'];
+  for (let i = 0; i < 40; i++) {
+    const p = document.createElement('span');
+    p.className = 'particle';
+    p.textContent = emojis[Math.floor(Math.random() * emojis.length)];
+    p.style.setProperty('--dx', `${(Math.random()-0.5)*500}px`);
+    p.style.setProperty('--dy', `${-200 - Math.random()*300}px`);
+    p.style.setProperty('--rot', `${(Math.random()-0.5)*720}deg`);
+    p.style.animationDuration = `${1 + Math.random()*1.5}s`;
+    p.style.animationDelay = `${Math.random()*0.3}s`;
+    container.appendChild(p);
+    setTimeout(() => p.remove(), 2000);
+  }
+}
+
+// ========== 鼓励语录 ==========
+const quotes = [
+  '今天也是闪闪发光的一天呢！✨',
+  '坚持打卡的你超级棒！💪',
+  '每一天都值得被记录 📖',
+  '敏敏为你感到骄傲！🌸',
+  '好习惯是慢慢养成的~ 加油！',
+  '又打卡一天，你离目标更近啦！🎯',
+  '生活就是无数个小坚持 💖',
+  '今天的努力是明天的礼物 🎁',
+  '做自己的小太阳 🌞',
+  '你认真生活的样子真美 💕',
+  '积少成多，水滴石穿 💧',
+  '已完成！给自己一个大大的赞 👍',
+  '敏敏看到了你的努力哦~ 🐰',
+  '坚持是一种超能力！⚡',
+  '今天也谢谢你好好对待自己 ❤️'
+];
+
+function randomQuote() {
+  return quotes[Math.floor(Math.random() * quotes.length)];
+}
+
+// ========== 贴纸系统 ==========
+const allStickers = [
+  { id: 'star-3', emoji: '⭐', name: '初露锋芒', need: 3 },
+  { id: 'flower-7', emoji: '🌸', name: '花开七日', need: 7 },
+  { id: 'heart-14', emoji: '💖', name: '深情陪伴', need: 14 },
+  { id: 'rainbow-21', emoji: '🌈', name: '彩虹之约', need: 21 },
+  { id: 'crown-30', emoji: '👑', name: '打卡之王', need: 30 },
+  { id: 'fire-50', emoji: '🔥', name: '火力全开', need: 50 },
+  { id: 'star2-100', emoji: '🌟', name: '百日传奇', need: 100 },
+  { id: 'diamond-200', emoji: '💎', name: '钻石恒心', need: 200 },
+  { id: 'rocket-365', emoji: '🚀', name: '年度之星', need: 365 },
+];
+
+function getUnlockedStickers(streak) {
+  return allStickers.filter(s => streak >= s.need);
+}
+
+function renderStickers() {
+  const grid = document.getElementById('stickersGrid');
+  const streak = getStreak();
+  const unlocked = getUnlockedStickers(streak);
+  const unlockedIds = unlocked.map(s => s.id);
+
+  // 检查新解锁
+  const prevUnlocked = new Set(appData.settings.stickers);
+  const newlyUnlocked = unlocked.filter(s => !prevUnlocked.has(s.id));
+  if (newlyUnlocked.length > 0) {
+    appData.settings.stickers = unlockedIds;
+    saveData(appData);
+    newlyUnlocked.forEach(s => {
+      setTimeout(() => {
+        showAchievement(s.emoji, `解锁贴纸：${s.name}`, `连续打卡${s.need}天成就达成！`);
+      }, 500);
+    });
+  }
+
+  // 总是保持 stickers 列表更新
+  appData.settings.stickers = unlockedIds;
+  saveData(appData);
+
+  grid.innerHTML = allStickers.map(s => {
+    const unlocked = unlockedIds.includes(s.id);
+    return `<span class="sticker${unlocked ? ' unlocked' : ''}" title="${unlocked ? s.name + ' - 已解锁！' : '连续打卡' + s.need + '天解锁'}">${s.emoji}</span>`;
+  }).join('');
+
+  const tip = document.getElementById('stickerTip');
+  const next = allStickers.find(s => !unlockedIds.includes(s.id));
+  if (next) {
+    tip.textContent = `下一个贴纸：连续${next.need}天 → ${next.emoji}`;
+  } else {
+    tip.textContent = '🎉 所有贴纸已全部解锁！';
+  }
+}
+
+// ========== 打卡功能 ==========
+function doCheckIn() {
+  const today = todayStr();
+  if (appData.checkins[today]) {
+    showToast('今天已经打过卡啦~ 明天再来吧 💤');
+    return;
+  }
+
+  // 记录打卡
+  appData.checkins[today] = true;
+  appData.settings.totalStars = (appData.settings.totalStars || 0) + 1;
+  saveData(appData);
+
+  // 特效
+  spawnParticles();
+  const btn = document.getElementById('btnCheckin');
+  btn.classList.add('checked');
+  btn.querySelector('.icon').textContent = '🎉';
+  btn.innerHTML = '<span class="icon">🎉</span>已打卡';
+
+  // 显示鼓励语
+  document.getElementById('quoteBox').textContent = randomQuote();
+
+  // 更新小助手
+  updateMascot(true);
+
+  // 刷新界面
+  renderAll();
+  showToast('打卡成功！' + randomQuote());
+
+  // 检查连续打卡成就
+  const streak = getStreak();
+  if (streak === 3 || streak === 7 || streak === 14 || streak === 21 ||
+      streak === 30 || streak === 50 || streak === 100 || streak === 200 || streak === 365) {
+    setTimeout(() => renderStickers(), 800);
+  }
+}
+
+function getStreak() {
+  let streak = 0;
+  const today = new Date();
+  today.setHours(0, 0, 0, 0);
+
+  for (let i = 0; ; i++) {
+    const d = new Date(today);
+    d.setDate(d.getDate() - i);
+    const ds = formatDate(d.getFullYear(), d.getMonth() + 1, d.getDate());
+    if (appData.checkins[ds]) {
+      streak++;
+    } else if (i > 0) {
+      // 如果是今天还没打卡，继续往前看
+      if (i === 0) continue;
+      break;
+    } else {
+      break;
+    }
+  }
+  return streak;
+}
+
+function getTotalCheckins() {
+  return Object.keys(appData.checkins).length;
+}
+
+function getMonthCheckinRate(year, month) {
+  const now = new Date();
+  const today = new Date(now.getFullYear(), now.getMonth(), now.getDate());
+  const firstDay = new Date(year, month - 1, 1);
+  const lastDay = new Date(year, month, 0);
+
+  // 对于过去的月份，统计整月；对于当前月份，统计到今天
+  const effectiveFirst = new Date(firstDay);
+  const effectiveLast = today < lastDay ? today : lastDay;
+
+  let total = 0, checked = 0;
+  for (let d = new Date(effectiveFirst); d <= effectiveLast; d.setDate(d.getDate() + 1)) {
+    total++;
+    const ds = formatDate(d.getFullYear(), d.getMonth() + 1, d.getDate());
+    if (appData.checkins[ds]) checked++;
+  }
+
+  if (total === 0) return 0;
+  return Math.round((checked / total) * 100);
+}
+
+// ========== 日历渲染 ==========
+let currentYear, currentMonth;
+let selectedDate = null;
+
+function initCalendar() {
+  const now = new Date();
+  currentYear = now.getFullYear();
+  currentMonth = now.getMonth() + 1;
+  selectedDate = todayStr();
+}
+
+function renderCalendar() {
+  const year = currentYear, month = currentMonth;
+  document.getElementById('monthLabel').textContent = `${year}年 ${month}月`;
+
+  const firstDay = new Date(year, month - 1, 1);
+  const lastDay = new Date(year, month, 0);
+  const daysInMonth = lastDay.getDate();
+  const startDow = firstDay.getDay(); // 0=Sunday
+
+  const today = todayStr();
+  let html = '';
+  let day = 1;
+
+  // 最多6行
+  for (let row = 0; row < 6; row++) {
+    html += '<tr>';
+    for (let col = 0; col < 7; col++) {
+      if (row === 0 && col < startDow) {
+        // 上个月
+        const prevLastDay = new Date(year, month - 1, 0);
+        const prevDay = prevLastDay.getDate() - (startDow - col - 1);
+        html += `<td><span class="day-cell other-month">${prevDay}</span></td>`;
+      } else if (day > daysInMonth) {
+        // 下个月
+        const nextDay = day - daysInMonth;
+        html += `<td><span class="day-cell other-month">${nextDay}</span></td>`;
+        day++;
+      } else {
+        const ds = formatDate(year, month, day);
+        let classes = 'day-cell';
+        if (ds === today) classes += ' today';
+        if (appData.checkins[ds]) classes += ' checked-in';
+        if (hasMemosOnDate(ds)) classes += ' has-memo';
+        if (ds === selectedDate) classes += ' selected';
+
+        html += `<td><span class="${classes}" onclick="selectDate('${ds}')">${day}</span></td>`;
+        day++;
+      }
+    }
+    html += '</tr>';
+    if (day > daysInMonth && row >= 3) break;
+  }
+
+  document.getElementById('calendarBody').innerHTML = html;
+}
+
+function prevMonth() {
+  if (currentMonth === 1) {
+    currentYear--;
+    currentMonth = 12;
+  } else {
+    currentMonth--;
+  }
+  renderCalendar();
+}
+
+function nextMonth() {
+  if (currentMonth === 12) {
+    currentYear++;
+    currentMonth = 1;
+  } else {
+    currentMonth++;
+  }
+  renderCalendar();
+}
+
+function goToday() {
+  const now = new Date();
+  currentYear = now.getFullYear();
+  currentMonth = now.getMonth() + 1;
+  selectedDate = todayStr();
+  renderCalendar();
+  renderSelectedInfo();
+  renderTodayMemos();
+}
+
+// ========== 备忘录功能 ==========
+function hasMemosOnDate(ds) {
+  return appData.memos[ds] && appData.memos[ds].length > 0;
+}
+
+function selectDate(ds) {
+  selectedDate = ds;
+  renderCalendar();
+  renderSelectedInfo();
+}
+
+function getMemos(ds) {
+  return appData.memos[ds] || [];
+}
+
+function addMemo(ds, text, category, color) {
+  if (!appData.memos[ds]) appData.memos[ds] = [];
+  appData.memos[ds].push({
+    id: Date.now(),
+    text,
+    category,
+    color,
+    done: false
+  });
+  saveData(appData);
+}
+
+function updateMemo(ds, id, text, category, color) {
+  const memos = appData.memos[ds];
+  if (!memos) return;
+  const m = memos.find(m => m.id === id);
+  if (m) {
+    m.text = text;
+    m.category = category;
+    m.color = color;
+    saveData(appData);
+  }
+}
+
+function deleteMemo(ds, id) {
+  if (!appData.memos[ds]) return;
+  appData.memos[ds] = appData.memos[ds].filter(m => m.id !== id);
+  if (appData.memos[ds].length === 0) delete appData.memos[ds];
+  saveData(appData);
+}
+
+function toggleMemoDone(ds, id) {
+  const memos = appData.memos[ds];
+  if (!memos) return;
+  const m = memos.find(m => m.id === id);
+  if (m) {
+    m.done = !m.done;
+    saveData(appData);
+  }
+}
+
+function renderSelectedInfo() {
+  const badge = document.getElementById('dateBadge');
+  const list = document.getElementById('memoList');
+
+  if (!selectedDate) {
+    badge.textContent = '点击日历上的日期查看';
+    list.innerHTML = '';
+    return;
+  }
+
+  const parts = selectedDate.split('-');
+  badge.textContent = `${parts[0]}年${parts[1]}月${parts[2]}日`;
+
+  const memos = getMemos(selectedDate);
+  if (memos.length === 0) {
+    list.innerHTML = '<li style="justify-content:center;color:var(--text-light);">暂无备忘 📝</li>';
+  } else {
+    list.innerHTML = memos.map(m => `
+      <li>
+        <span class="cat-dot" style="background:${m.color};" title="${m.category}"></span>
+        <span class="memo-text${m.done ? ' done' : ''}">${escapeHtml(m.text)}</span>
+        <span class="memo-actions">
+          <button class="btn-done" onclick="event.stopPropagation();toggleMemoDone('${selectedDate}',${m.id});renderSelectedInfo();renderTodayMemos();" title="完成">✓</button>
+          <button class="btn-delete" onclick="event.stopPropagation();deleteMemo('${selectedDate}',${m.id});renderAll();" title="删除">✕</button>
+        </span>
+      </li>`).join('');
+  }
+}
+
+function renderTodayMemos() {
+  const today = todayStr();
+  const list = document.getElementById('todayMemoList');
+  const empty = document.getElementById('todayEmpty');
+  const memos = getMemos(today);
+
+  if (memos.length === 0) {
+    list.innerHTML = '';
+    empty.style.display = 'block';
+  } else {
+    empty.style.display = 'none';
+    list.innerHTML = memos.map(m => `
+      <li>
+        <span class="cat-dot" style="background:${m.color};" title="${m.category}"></span>
+        <span class="memo-text${m.done ? ' done' : ''}">${escapeHtml(m.text)}</span>
+      </li>`).join('');
+  }
+}
+
+function escapeHtml(str) {
+  const div = document.createElement('div');
+  div.textContent = str;
+  return div.innerHTML;
+}
+
+// ========== 模态框 ==========
+let editingMemoId = null;
+
+function openMemoModal() {
+  if (!selectedDate) {
+    showToast('请先在日历上选择一个日期 📅');
+    return;
+  }
+  editingMemoId = null;
+  document.getElementById('modalTitle').textContent = '✏️ 添加备忘';
+  document.getElementById('memoInput').value = '';
+  resetCatOptions();
+  document.getElementById('modalOverlay').classList.remove('hidden');
+  document.getElementById('memoInput').focus();
+}
+
+function editMemoModal(ds, id, text, category, color) {
+  editingMemoId = id;
+  document.getElementById('modalTitle').textContent = '✏️ 编辑备忘';
+  document.getElementById('memoInput').value = text;
+  // 设置分类
+  document.querySelectorAll('#catOptions .cat-option').forEach(btn => {
+    btn.classList.toggle('active', btn.dataset.cat === category);
+  });
+  document.getElementById('modalOverlay').classList.remove('hidden');
+  document.getElementById('memoInput').focus();
+}
+
+function resetCatOptions() {
+  document.querySelectorAll('#catOptions .cat-option').forEach((btn, i) => {
+    btn.classList.toggle('active', i === 0);
+  });
+}
+
+function getSelectedCategory() {
+  const active = document.querySelector('#catOptions .cat-option.active');
+  return {
+    category: active.dataset.cat,
+    color: active.dataset.color
+  };
+}
+
+function saveMemo() {
+  const input = document.getElementById('memoInput');
+  const text = input.value.trim();
+  if (!text) {
+    showToast('请输入备忘内容哦~ 📝');
+    input.focus();
+    return;
+  }
+
+  const { category, color } = getSelectedCategory();
+
+  if (editingMemoId) {
+    updateMemo(selectedDate, editingMemoId, text, category, color);
+    showToast('备忘已更新 ✨');
+  } else {
+    addMemo(selectedDate, text, category, color);
+    showToast('备忘已添加！📌');
+  }
+
+  document.getElementById('modalOverlay').classList.add('hidden');
+  renderAll();
+}
+
+function closeModal(e) {
+  if (e && e.target !== document.getElementById('modalOverlay')) return;
+  document.getElementById('modalOverlay').classList.add('hidden');
+  editingMemoId = null;
+}
+
+// 分类选择点击
+document.addEventListener('DOMContentLoaded', () => {
+  document.querySelectorAll('#catOptions .cat-option').forEach(btn => {
+    btn.addEventListener('click', function() {
+      document.querySelectorAll('#catOptions .cat-option').forEach(b => b.classList.remove('active'));
+      this.classList.add('active');
+    });
+  });
+
+  // 键盘关闭模态框
+  document.addEventListener('keydown', (e) => {
+    if (e.key === 'Escape') {
+      document.getElementById('modalOverlay').classList.add('hidden');
+      editingMemoId = null;
+    }
+  });
+});
+
+// ========== 小助手表情 ==========
+function updateMascot(justCheckedIn) {
+  const statusEl = document.getElementById('mascotStatus');
+  const today = todayStr();
+  if (justCheckedIn) {
+    statusEl.textContent = '太棒了！今天打卡完成 🎉';
+  } else if (appData.checkins[today] && appData.reflections[today]) {
+    const msgs = ['打卡+忏悔都完成，完美的一天！💯', '敏敏为你感到骄傲！🌟', '你认真生活的样子真美 💕'];
+    statusEl.textContent = msgs[Math.floor(Math.random() * msgs.length)];
+  } else if (appData.checkins[today]) {
+    const msgs = ['打卡完成！记得写忏悔录哦~', '又是充实的一天！', '你真厉害！', '敏敏好开心看到你~'];
+    statusEl.textContent = msgs[Math.floor(Math.random() * msgs.length)];
+  } else if (appData.reflections[today]) {
+    statusEl.textContent = '反思写得很好，别忘了打卡哟~';
+  } else {
+    const msgs = ['今天也要元气满满哦~', '记得打卡和反思哟！', '点击打卡开始新一天~', '加油！你可以的！'];
+    statusEl.textContent = msgs[Math.floor(Math.random() * msgs.length)];
+  }
+}
+
+// ========== 敏敏形象自定义 ==========
+const mascotThemes = {
+  default: { icon: '🎀', acc: '🎀', name: '经典粉' },
+  blue:    { icon: '💎', acc: '⭐', name: '蓝天蓝' },
+  pink:    { icon: '🌸', acc: '🌸', name: '梦幻紫' },
+  cat:     { icon: '🐱', acc: '🐾', name: '小橘猫' },
+  blonde:  { icon: '👑', acc: '👑', name: '阳光金' },
+  mint:    { icon: '🍀', acc: '🦋', name: '薄荷绿' }
+};
+
+function pickAvatar(theme) {
+  const card = document.getElementById('mascotCard');
+  // 切换主题class
+  card.className = card.className.replace(/theme-\w+/g, '');
+  card.classList.add('theme-' + theme);
+  // 更新选择按钮状态
+  document.querySelectorAll('#avatarPicker .avatar-btn').forEach(b => {
+    b.classList.toggle('active', b.dataset.theme === theme);
+  });
+  // 更新饰品emoji
+  const accEl = card.querySelector('.mascot-acc');
+  const bowEl = card.querySelector('.mascot-bow');
+  if (theme === 'default') {
+    bowEl.textContent = '🎀'; bowEl.style.display = 'inline';
+    accEl.style.display = 'none';
+  } else {
+    accEl.textContent = mascotThemes[theme].acc;
+    accEl.style.display = 'inline';
+    bowEl.style.display = 'none';
+  }
+  // 保存设置
+  appData.settings.mascotTheme = theme;
+  saveData(appData);
+}
+
+function applyMascotTheme(theme) {
+  const card = document.getElementById('mascotCard');
+  card.className = card.className.replace(/theme-\w+/g, '');
+  card.classList.add('theme-' + (theme || 'default'));
+  document.querySelectorAll('#avatarPicker .avatar-btn').forEach(b => {
+    b.classList.toggle('active', b.dataset.theme === (theme || 'default'));
+  });
+  const accEl = card.querySelector('.mascot-acc');
+  const bowEl = card.querySelector('.mascot-bow');
+  if (!theme || theme === 'default') {
+    bowEl.textContent = '🎀'; bowEl.style.display = 'inline';
+    accEl.style.display = 'none';
+  } else {
+    accEl.textContent = mascotThemes[theme].acc;
+    accEl.style.display = 'inline';
+    bowEl.style.display = 'none';
+  }
+}
+
+function editMascotName() {
+  const nameEl = document.getElementById('mascotName');
+  const currentName = nameEl.textContent.replace(/\s*[🐰🐱🌸🦊🐻🐼🐨🦄🐣]\s*$/, '').trim();
+  const input = document.createElement('input');
+  input.type = 'text';
+  input.className = 'mascot-name-input';
+  input.value = currentName;
+  input.maxLength = 12;
+  input.addEventListener('blur', () => saveMascotName(input));
+  input.addEventListener('keydown', (e) => {
+    if (e.key === 'Enter') saveMascotName(input);
+    if (e.key === 'Escape') { input.value = currentName; saveMascotName(input); }
+  });
+  nameEl.replaceWith(input);
+  input.focus();
+  input.select();
+}
+
+function saveMascotName(input) {
+  const name = input.value.trim() || '敏敏小助手';
+  const savedEmoji = appData.settings.mascotEmoji || '🐰';
+  const newNameEl = document.createElement('div');
+  newNameEl.className = 'mascot-name';
+  newNameEl.id = 'mascotName';
+  newNameEl.title = '点击改名';
+  newNameEl.textContent = name + ' ' + savedEmoji;
+  newNameEl.onclick = editMascotName;
+  input.replaceWith(newNameEl);
+  // 保存设置
+  appData.settings.mascotName = name;
+  saveData(appData);
+}
+
+// 点击小助手
+document.addEventListener('DOMContentLoaded', () => {
+  document.getElementById('mascot').addEventListener('click', () => {
+    const statusEl = document.getElementById('mascotStatus');
+    const msgs = ['嘻嘻，别挠我痒痒~', '哎呀！', '你好呀！👋', '敏敏喜欢你~ 💕', '要开心哦！', '啾咪~'];
+    statusEl.textContent = msgs[Math.floor(Math.random() * msgs.length)];
+  });
+});
+
+
+// ========== 健康小提醒 ==========
+const healthTips = [
+  '💧 该喝水啦！起身接杯水吧~',
+  '👀 眼睛休息一下，看看窗外20秒',
+  '🧘 站起来伸个懒腰，扭扭脖子！',
+  '🦶 久坐提醒：起来走两圈吧~',
+  '🌿 深呼吸三次，放松肩膀和后背',
+  '💪 做5个开合跳，让血液流动起来！',
+  '🖐️ 手腕转转圈，预防鼠标手~',
+  '🪑 调整坐姿：挺直腰背，不要驼背哦',
+  '👁️ 远眺绿色植物，缓解眼疲劳 🌳',
+  '🚶 走动1分钟，顺便去趟洗手间吧',
+  '☕ 喝杯绿茶，提神又抗氧化~',
+  '🤸 转转脚踝，促进腿部血液循环',
+  '📵 放下手机30秒，让大脑放空一下',
+  '🫁 腹式呼吸：吸气4秒，屏住2秒，呼气6秒',
+  '💆 揉揉太阳穴，缓解头部压力',
+  '🦵 站起来踮踮脚尖，小腿运动一下',
+  '🎵 听一首欢快的歌，放松心情~',
+  '😊 对着镜子笑一笑，心情会变好哦',
+  '🥗 记得吃水果，补充维生素C~',
+  '🔆 如果室内太暗，开灯保护眼睛！',
+  '🧹 整理一下桌面，整洁的环境更高效',
+  '🕐 每工作25分钟休息5分钟，效率翻倍！',
+  '😌 闭眼冥想30秒，回归内心的平静',
+  '🍵 水温刚刚好，喝一口温水吧~',
+  '🎯 想一件今天让你开心的小事',
+  '💤 如果困了，小憩10分钟充电更好',
+  '🤲 双手合十拉伸，手腕肩膀一起放松',
+  '📏 屏幕与眼睛保持一臂距离哦',
+  '🪞 站起来照照镜子，给自己一个肯定',
+  '🌬️ 开窗通风1分钟，换个新鲜空气~',
+  '🧊 空调房里多喝温水，皮肤不干燥',
+  '🙆 双手上举伸个大懒腰，舒展全身！'
+];
+
+let healthTimer = null;
+let healthDismissTimer = null;
+let healthCountdown = 60;
+let healthCountdownInterval = null;
+let lastTipIndex = -1;
+
+function getRandomTip() {
+  let idx;
+  do {
+    idx = Math.floor(Math.random() * healthTips.length);
+  } while (idx === lastTipIndex && healthTips.length > 1);
+  lastTipIndex = idx;
+  return healthTips[idx];
+}
+
+function updateHealthTip() {
+  const textEl = document.getElementById('healthText');
+  const tip = getRandomTip();
+  textEl.classList.add('fading');
+  setTimeout(() => {
+    textEl.textContent = tip;
+    textEl.classList.remove('fading');
+  }, 400);
+}
+
+function nextHealthTip() {
+  updateHealthTip();
+  resetHealthCountdown();
+}
+
+function resetHealthCountdown() {
+  healthCountdown = 60;
+  updateCountdownDisplay();
+  // 重置环形动画
+  const ring = document.querySelector('.countdown-ring');
+  if (ring) {
+    ring.style.animation = 'none';
+    ring.offsetHeight; // 触发重排
+    ring.style.animation = 'ringSpin 60s linear';
+  }
+}
+
+function updateCountdownDisplay() {
+  const el = document.getElementById('countdownText');
+  if (el) el.textContent = healthCountdown + 's';
+}
+
+function startHealthCountdown() {
+  clearInterval(healthCountdownInterval);
+  healthCountdown = 60;
+  updateCountdownDisplay();
+  resetHealthCountdown();
+
+  healthCountdownInterval = setInterval(() => {
+    healthCountdown--;
+    updateCountdownDisplay();
+    if (healthCountdown <= 0) {
+      updateHealthTip();
+      resetHealthCountdown();
+    }
+  }, 1000);
+}
+
+function dismissHealthBar() {
+  const bar = document.getElementById('healthBar');
+  bar.classList.add('dismissed');
+  // 5分钟后自动恢复
+  clearTimeout(healthDismissTimer);
+  healthDismissTimer = setTimeout(() => {
+    bar.classList.remove('dismissed');
+    resetHealthCountdown();
+    startHealthCountdown();
+  }, 5 * 60 * 1000);
+}
+
+function startHealthTips() {
+  updateCountdownDisplay();
+  startHealthCountdown();
+}
+
+// ========== 每日清单 ==========
+function getChecklist(ds) {
+  return appData.checklists[ds] || [];
+}
+
+function addChecklistItem() {
+  const input = document.getElementById('checklistInput');
+  const text = input.value.trim();
+  if (!text) return;
+  const today = todayStr();
+  if (!appData.checklists[today]) appData.checklists[today] = [];
+  appData.checklists[today].push({
+    id: Date.now(),
+    text: text,
+    done: false
+  });
+  saveData(appData);
+  input.value = '';
+  renderChecklist();
+  showToast('清单任务已添加 ✅');
+}
+
+function toggleChecklistItem(ds, id) {
+  const items = appData.checklists[ds];
+  if (!items) return;
+  const item = items.find(i => i.id === id);
+  if (item) {
+    item.done = !item.done;
+    saveData(appData);
+    renderChecklist();
+  }
+}
+
+function deleteChecklistItem(ds, id) {
+  if (!appData.checklists[ds]) return;
+  appData.checklists[ds] = appData.checklists[ds].filter(i => i.id !== id);
+  if (appData.checklists[ds].length === 0) delete appData.checklists[ds];
+  saveData(appData);
+  renderChecklist();
+}
+
+function renderChecklist() {
+  const today = todayStr();
+  const items = getChecklist(today);
+  const list = document.getElementById('checklistList');
+  const empty = document.getElementById('checklistEmpty');
+
+  if (items.length === 0) {
+    list.innerHTML = '';
+    empty.style.display = 'block';
+  } else {
+    empty.style.display = 'none';
+    list.innerHTML = items.map(item => `
+      <li>
+        <span class="checklist-check${item.done ? ' done' : ''}" onclick="toggleChecklistItem('${today}',${item.id})">${item.done ? '✓' : ''}</span>
+        <span class="checklist-text${item.done ? ' done' : ''}">${escapeHtml(item.text)}</span>
+        <button class="checklist-del" onclick="deleteChecklistItem('${today}',${item.id})" title="删除">✕</button>
+      </li>`).join('');
+  }
+}
+
+// ========== 敏敏忏悔录 ==========
+function renderReflection() {
+  const today = todayStr();
+  const input = document.getElementById('reflectionInput');
+  const status = document.getElementById('reflectionStatus');
+  const btn = document.getElementById('btnSaveReflection');
+  const dateLabel = document.getElementById('reflectionDate');
+
+  // 更新日期显示
+  const parts = today.split('-');
+  dateLabel.textContent = `${parts[0]}年${parts[1]}月${parts[2]}日`;
+
+  const content = appData.reflections[today] || '';
+  input.value = content;
+
+  if (content) {
+    status.textContent = '✅ 忏悔完成，敏敏原谅你啦~ 🙏';
+    status.style.color = 'var(--green)';
+    btn.textContent = '✏️ 修改反思';
+    btn.classList.add('saved');
+  } else {
+    status.textContent = '';
+    btn.textContent = '💾 保存反思';
+    btn.classList.remove('saved');
+  }
+}
+
+function saveReflection() {
+  const today = todayStr();
+  const input = document.getElementById('reflectionInput');
+  const text = input.value.trim();
+  const btn = document.getElementById('btnSaveReflection');
+  const status = document.getElementById('reflectionStatus');
+
+  if (!text) {
+    showToast('写点什么再保存吧~ 📝');
+    input.focus();
+    return;
+  }
+
+  appData.reflections[today] = text;
+  saveData(appData);
+
+  status.textContent = '✅ 忏悔完成，敏敏原谅你啦~ 🙏';
+  status.style.color = 'var(--green)';
+  btn.textContent = '✏️ 修改反思';
+  btn.classList.add('saved');
+
+  // 更新小助手
+  updateMascot(false);
+
+  showToast('反思已保存！敏敏看到你在成长 💕');
+}
+
+// ========== 统计面板 ==========
+function renderStats() {
+  const streak = getStreak();
+  const total = getTotalCheckins();
+  // 始终用实际当前月份计算打卡率，不受日历翻页影响
+  const realNow = new Date();
+  const rate = getMonthCheckinRate(realNow.getFullYear(), realNow.getMonth() + 1);
+  const stars = appData.settings.totalStars || 0;
+
+  document.getElementById('statStreak').textContent = streak;
+  document.getElementById('statTotal').textContent = total;
+  document.getElementById('statRate').textContent = rate + '%';
+  document.getElementById('statStars').textContent = stars;
+}
+
+// ========== 一键渲染 ==========
+function renderAll() {
+  renderCalendar();
+  renderSelectedInfo();
+  renderTodayMemos();
+  renderChecklist();
+  renderStats();
+  renderStickers();
+  renderReflection();
+  updateCheckinButton();
+}
+
+function updateCheckinButton() {
+  const today = todayStr();
+  const btn = document.getElementById('btnCheckin');
+  if (appData.checkins[today]) {
+    btn.classList.add('checked');
+    btn.innerHTML = '<span class="icon">🎉</span>已打卡';
+  } else {
+    btn.classList.remove('checked');
+    btn.innerHTML = '<span class="icon">✅</span>打卡';
+  }
+  updateMascot(false);
+}
+
+// ========== 初始化 ==========
+function init() {
+  initCalendar();
+  updateCheckinButton();
+  renderAll();
+  startHealthTips();
+
+  // 应用已保存的形象设置
+  if (appData.settings.mascotTheme) {
+    applyMascotTheme(appData.settings.mascotTheme);
+  }
+  // 应用已保存的名字
+  const savedName = appData.settings.mascotName || '敏敏小助手';
+  const savedEmoji = appData.settings.mascotEmoji || '🐰';
+  const nameEl = document.getElementById('mascotName');
+  if (nameEl) nameEl.textContent = savedName + ' ' + savedEmoji;
+
+  // 如果今天已打卡，显示之前的鼓励语
+  if (appData.checkins[todayStr()]) {
+    document.getElementById('quoteBox').textContent = randomQuote();
+  }
+}
+
+init();
+
+console.log('🌸 敏敏打卡日记 v2.0 已就绪！');
+console.log('💾 数据保存在浏览器 localStorage 中');
+console.log('🫧 健康小提醒每60秒自动刷新');
+console.log('🙏 敏敏忏悔录 — 每日反思功能已开启');
+console.log('🐰 敏敏小助手祝你每天开心~');
+</script>
+</body>
+</html>

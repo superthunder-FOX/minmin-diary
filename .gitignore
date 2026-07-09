@@ -1,0 +1,29 @@
+# Electron runtime (252MB - too large for GitHub)
+electron-runtime/
+
+# Node modules
+node_modules/
+
+# Claude local settings (not part of the project)
+.claude/
+
+# Old / temp files
+app/
+electron-official.zip
+*.zip
+
+# Python cache
+__pycache__/
+*.pyc
+
+# Icon source script (generated icon.ico is kept)
+create-icon.py
+
+# OS files
+.DS_Store
+Thumbs.db
+desktop.ini
+
+# Logs
+*.log
+error.log
